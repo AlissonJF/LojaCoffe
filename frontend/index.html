@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Coffe House - Cafés especiais selecionados para transformar seus momentos.">
+    <title>Casa do Café - Sua experiência com café</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <a href="index.html" class="logo">Casa do Café<span>Feito para você</span></a>
+                <div class="header-actions">
+                    <a href="pages/login.html">Minha conta</a>
+                    <a href="pages/carrinho.html">Carrinho<span id="cart-count">0</span></a>
+                </div>
+            </div>
+        </div>
+        <nav class="header-nav">
+            <div class="container">
+                <a href="index.html">Início</a>
+                <a href="pages/produtos.html">Produtos</a>
+                <a href="#sobre">Sobre nós</a>
+                <a href="#contato">Contato</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Banner Principal -->
+        <section class="hero">
+            <div class="hero-content container">
+                <div class="hero-text">
+                    <span class="hero-subtitle">O SABOR DE CADA MOMENTO</span>
+                    <h1>Mais que café.<br>Uma experiência.</h1>
+                    <p>Descubra cafés especiais, selecionados para transformar seus momentos em experiências únicas.</p>
+                    <a href="pages/produtos.html" class="btn-primary">Explorar produtos</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categorias -->
+        <!-- CATEGORIAS -->
+        <section class="categories section-padding" id="categorias">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-subtitle">EXPLORE NOSSO UNIVERSO</span>
+                    <h2>Encontre seu café ideal</h2>
+                    <p>Uma seleção especial para cada paladar e momento.</p>
+                </div>
+                <div class="category-grid">
+                    <a href="pages/produtos.html?categoria=graos" class="category-card">
+                        <img src="assets/images/categoria-graos.jpg" alt="Café especial em grãos">
+                        <div class="category-info">
+                            <h3>Cafés em Grãos</h3>
+                            <span>Explorar coleção</span>
+                        </div>
+                    </a>
+                    <a href="pages/produtos.html?categoria=moidos" class="category-card">
+                        <img src="assets/images/categoria-moidos.jpg" alt="Café especial moído">
+                        <div class="category-info">
+                            <h3>Cafés Moídos</h3>
+                            <span>Explorar coleção</span>
+                        </div>
+                    </a>
+                    <a href="pages/produtos.html?categoria=acessorios" class="category-card">
+                        <img src="assets/images/categoria-acessorios.jpg" alt="Acessórios para preparo de café">
+                        <div class="category-info">
+                            <h3>Acessórios</h3>
+                            <span>Explorar coleção</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Produtos em Destaque -->
+        <section class="featured-products section-padding" id="produtos">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-subtitle">NOSSA SELEÇÃO ESPECIAL</span>
+                    <h2>Produtos em destaque</h2>
+                    <p>Descubra sabores únicos selecionados especialmente para transformar sua experiência com café.</p>
+                </div>
+                <div class="product-grid" id="featured-products">
+                    <!-- PRODUTO 1 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="assets/images/cafe-arabica.jpg" alt="Café especial arábica">
+                            <span class="product-tag">Destaque</span>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">Café em grãos</span>
+                            <h3>Café Especial Arábica</h3>
+                            <p>Notas de chocolate, caramelo e frutas amarelas.</p>
+                            <div class="product-footer">
+                                <strong>R$ 39,90</strong>
+                                <button class="btn-add-cart" type="button">Adicionar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PRODUTO 2 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="assets/images/cafe-gourmet.jpg" alt="Café gourmet especial">
+                            <span class="product-tag">Popular</span>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">Café moído</span>
+                            <h3>Café Gourmet Premium</h3>
+                            <p>Aroma intenso, corpo equilibrado e sabor marcante.</p>
+                            <div class="product-footer">
+                                <strong>R$ 34,90</strong>
+                                <button class="btn-add-cart" type="button">Adicionar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PRODUTO 3 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="assets/images/cafe-colombia.jpg" alt="Café especial colombiano">
+                            <span class="product-tag">Especial</span>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">Café em grãos</span>
+                            <h3>Café Colômbia Supremo</h3>
+                            <p>Notas cítricas, acidez delicada e finalização doce.</p>
+                            <div class="product-footer">
+                                <strong>R$ 49,90</strong>
+                                <button class="btn-add-cart" type="button">Adicionar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="products-button">
+                    <a href="pages/produtos.html" class="btn-outline">Ver todos os produtos</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOBRE A CASA DE CAFÉ -->
+        <section class="about section-padding" id="sobre">
+            <div class="container">
+                <div class="about-content">
+                    <div class="about-image">
+                        <img src="assets/images/about-coffee.jpg" alt="Preparação artesanal de café especial">
+                    </div>
+                    <div class="about-text">
+                        <span class="section-subtitle">NOSSA ESSÊNCIA</span>
+                        <h2>Uma paixão que vai além de uma xícara de café.</h2>
+                        <p>A Coffee House nasceu da paixão pelo universo dos cafés especiais e pela experiência única que cada xícara pode proporcionar.</p>
+                        <p>Selecionamos produtos com qualidade, aroma e sabor excepcionais, buscando oferecer momentos especiais para quem aprecia um bom café.</p>
+                        <a href="pages/produtos.html" class="btn-primary">Conheça nossos produtos</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="footer" id="contato">
+        <div class="container">
+            <div class="footer-content">
+                <a href="index.html" class="footer-logo">Casa do Café</a>
+                <p class="footer-description">O café perfeito começa aqui. Descubra nossos produtos e transforme seus momentos com sabor e aroma únicos.</p>
+                <nav class="footer-nav">
+                    <a href="#sobre">Sobre nós</a>
+                    <span>·</span>
+                    <a href="#contato">Contato</a>
+                    <span>·</span>
+                    <a href="#redes-sociais">Redes sociais</a>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <p>
+                    &copy; 2026 Casa do Café. Todos os direitos reservados.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="assets/js/main.js"></script>
+</body>
+</html>
