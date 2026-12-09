@@ -59,7 +59,7 @@ function renderizarProdutosCheckout() {
         checkoutItems.appendChild(card);
     });
 
-    confirmOrderButton.disabled = itens.length === 0;
+    confirmOrderButton.disabled = itens.length === 0 || cepEmConsulta || pedidoConfirmado;
     atualizarResumoCheckout();
 }
 
@@ -71,17 +71,199 @@ function atualizarResumoCheckout() {
     checkoutTotal.textContent = formatarPreco(totais.total);
 }
 
-/* MÁSCARA DE CEP */
+/* ELEMENTOS DO ENDEREÇO */
 const cepInput = document.getElementById("checkout-cep");
+const cepMessage = document.getElementById("cep-message");
+const addressInput = document.getElementById("checkout-address");
+const numberInput = document.getElementById("checkout-number");
+const complementInput = document.getElementById("checkout-complement");
+const neighborhoodInput = document.getElementById("checkout-neighborhood");
+const cityInput = document.getElementById("checkout-city");
+const stateInput = document.getElementById("checkout-state");
 
-cepInput.addEventListener("input", () => {
-    let cep = cepInput.value.replace(/\D/g, "").slice(0, 8);
+/* CONTROLE DA CONSULTA */
+let cepController = null;
+let ultimoCepConsultado = "";
+let cepEmConsulta = false;
+let cepNaoEncontrado = false;
 
-    if (cep.length > 5) {
-        cep = cep.replace(/^(\d{5})(\d{1,3})$/,"$1-$2");
+/* MENSAGENS DO CEP */
+function exibirMensagemCep(mensagem, tipo = "") {
+    cepMessage.textContent = mensagem;
+    cepMessage.className = "cep-message";
+
+    if (tipo) {
+        cepMessage.classList.add(tipo);
+    }
+}
+
+/* LIMPAR ENDEREÇO */
+function limparEndereco() {
+    addressInput.value = "";
+    numberInput.value = "";
+    complementInput.value = "";
+    neighborhoodInput.value = "";
+    cityInput.value = "";
+    stateInput.value = "";
+}
+
+/* PREENCHER ENDEREÇO */
+function preencherEndereco(dados) {
+    addressInput.value = dados.logradouro || "";
+    neighborhoodInput.value = dados.bairro || "";
+    cityInput.value = dados.localidade || "";
+    stateInput.value = dados.uf || "";
+}
+
+/* CONSULTAR API VIACEP */
+async function consultarCep(cep) {
+    // Validar o formato do CEP
+    if (!/^\d{8}$/.test(cep)) {
+        return;
     }
 
-    cepInput.value = cep;
+    // Evitar consultas repetidas
+    if (cep === ultimoCepConsultado) {
+        return;
+    }
+
+    // Cancelar uma consulta anterior
+    if (cepController) {
+        cepController.abort();
+    }
+
+    const controller = new AbortController();
+    cepController = controller;
+    cepEmConsulta = true;
+    cepNaoEncontrado = false;
+    confirmOrderButton.disabled = true;
+    let tempoEsgotado = false;
+
+    // Limite de 8 segundos para a consulta
+    const timeout = setTimeout(() => {
+        tempoEsgotado = true;
+        controller.abort();
+    }, 8000);
+
+    exibirMensagemCep("Buscando endereço...", "loading");
+
+    try {
+        const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: controller.signal });
+
+        if (!response.ok) {
+            throw new Error("Falha na consulta do CEP.");
+        }
+
+        const dados = await response.json();
+
+        // Ignorar respostas de consultas antigas
+        if (cepController !== controller) {
+            return;
+        }
+
+        // Verificar se o CEP existe
+        if (dados.erro === true || dados.erro === "true") {
+            cepNaoEncontrado = true;
+            exibirMensagemCep("CEP não encontrado. Verifique o número informado.", "error");
+
+            return;
+        }
+
+        // Preencher os campos do endereço
+        preencherEndereco(dados);
+        ultimoCepConsultado = cep;
+
+        // Verificar se existem campos incompletos
+        if (!dados.logradouro || !dados.bairro) {
+            exibirMensagemCep("CEP localizado. Complete os campos restantes.", "warning");
+        } else {
+            exibirMensagemCep("Endereço localizado com sucesso!", "success");
+        }
+
+        // Direcionar o cursor para o campo adequado, desde que o cliente ainda esteja no CEP
+        if (document.activeElement === cepInput) {
+            if (!addressInput.value) {
+                addressInput.focus();
+            } else if (!neighborhoodInput.value) {
+                neighborhoodInput.focus();
+            } else {
+                numberInput.focus();
+            }
+        }
+    } catch (erro) {
+        // Ignorar consultas que foram substituídas
+        if (cepController !== controller) {
+            return;
+        }
+
+        if (erro.name === "AbortError" && !tempoEsgotado) {
+            return;
+        }
+
+        console.error("Erro ao consultar ViaCEP:", erro);
+        exibirMensagemCep("Não foi possível consultar o CEP. Preencha o endereço manualmente.", "warning");
+    } finally {
+        clearTimeout(timeout);
+
+        // Finalizar apenas a consulta atual
+        if (cepController === controller) {
+            cepController = null;
+            cepEmConsulta = false;
+            confirmOrderButton.disabled = pedidoConfirmado || obterItensCarrinho().length === 0;
+        }
+    }
+}
+
+/* EVENTO E MÁSCARA DO CEP */
+let cepAnterior = cepInput.value.replace(/\D/g, "");
+
+cepInput.addEventListener("input", () => {
+    // Remover caracteres não numéricos
+    const cep = cepInput.value.replace(/\D/g, "").slice(0, 8);
+
+    // Aplicar a máscara
+    cepInput.value = cep.replace(/^(\d{5})(\d{1,3})$/, "$1-$2");
+
+    // Verificar se o CEP realmente mudou
+    if (cep !== cepAnterior) {
+        cepAnterior = cep;
+
+        // Cancelar consultas anteriores
+        if (cepController) {
+            cepController.abort();
+            cepController = null;
+        }
+
+        cepEmConsulta = false;
+        cepNaoEncontrado = false;
+        ultimoCepConsultado = "";
+        limparEndereco();
+        exibirMensagemCep("");
+        confirmOrderButton.disabled = pedidoConfirmado || obterItensCarrinho().length === 0;
+    }
+
+    // Consultar somente quando possuir 8 dígitos
+    if (cep.length === 8 && !cepEmConsulta) {
+        consultarCep(cep);
+    }
+});
+
+/* CONSULTA AO SAIR DO CAMPO */
+cepInput.addEventListener("blur", () => {
+    const cep = cepInput.value.replace(/\D/g, "");
+
+    if (cep.length === 0) {
+        return;
+    }
+
+    if (cep.length !== 8) {
+        exibirMensagemCep("Informe um CEP com 8 dígitos.", "error");
+        return;
+    }
+
+    if (!cepEmConsulta && !cepNaoEncontrado && cep !== ultimoCepConsultado) {
+        consultarCep(cep);
+    }
 });
 
 /* MÁSCARA DE TELEFONE */
@@ -208,6 +390,14 @@ function validarCheckout(dados) {
 
     if (endereco.cep.length !== 8) {
         return "Informe um CEP válido.";
+    }
+
+    if (cepEmConsulta) {
+        return "Aguarde a conclusão da consulta do CEP.";
+    }
+
+    if (cepNaoEncontrado) {
+        return "O CEP informado não foi encontrado. Verifique o endereço.";
     }
 
     if (!endereco.logradouro || !endereco.numero || !endereco.bairro || !endereco.cidade || !endereco.estado) {
