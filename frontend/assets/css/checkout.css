@@ -467,6 +467,14 @@
     letter-spacing: 2px;
 }
 
+.confirmation-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
 /* GARANTIR OCULTAÇÃO DOS ELEMENTOS */
 .checkout-layout[hidden], .order-confirmation[hidden], .checkout-message[hidden] {
     display: none;
