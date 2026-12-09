@@ -936,3 +936,11 @@ a {
         font-size: 28px;
     }
 }
+
+/* PRODUTO ADICIONADO */
+.btn-add-cart.added, .btn-add-cart.added:disabled {
+    background-color: #527A45;
+    border-color: #527A45;
+    color: #FFFFFF;
+    cursor: default;
+}
