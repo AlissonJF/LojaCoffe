@@ -12,7 +12,7 @@ Uma plataforma de comércio eletrônico para comercialização de produtos relac
 | Back-end | PHP 8+ |
 | API | PHP (REST API) |
 | Banco de Dados | MySQL |
-| Ambiente Local | Extensão do VSCode |
+| Ambiente Local | Extensão do VSCode (ou XAMPP) |
 | Gerenciamento do Banco | phpMyAdmin |
 | Versionamento | GitHub |
 
