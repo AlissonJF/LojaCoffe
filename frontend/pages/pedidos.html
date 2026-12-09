@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Pedidos | Casa do Café</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/pedidos.css">
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <a href="../index.html" class="logo">
+                    CASA DO CAFÉ
+                    <span>Feito para você</span>
+                </a>
+                <div class="header-actions">
+                    <a href="login.html">
+                        Minha conta
+                    </a>
+                    <a href="carrinho.html">
+                        Carrinho
+                        <span id="cart-count">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <nav class="header-nav">
+            <div class="container">
+                <a href="../index.html">Início</a>
+                <a href="produtos.html">Produtos</a>
+                <a href="../index.html#sobre">Sobre nós</a>
+                <a href="../index.html#contato">Contato</a>
+            </div>
+        </nav>
+    </header>
+    <main>
+        <!-- BANNER -->
+        <section class="page-banner">
+            <div class="container">
+                <span class="section-subtitle">
+                    ACOMPANHE SUAS COMPRAS
+                </span>
+                <h1>Meus pedidos</h1>
+                <p>Cada pedido, uma nova experiência.</p>
+            </div>
+        </section>
+
+        <!-- HISTÓRICO DE PEDIDOS -->
+        <section class="orders-section section-padding">
+            <div class="container">
+                <p class="orders-disclaimer">
+                    Histórico demonstrativo deste navegador.
+                    A vinculação dos pedidos à sua conta será
+                    implementada posteriormente.
+                </p>
+                <!-- ESTATÍSTICAS -->
+                <div class="orders-stats">
+                    <div class="stat-card">
+                        <span>Total de pedidos</span>
+                        <strong id="total-orders">0</strong>
+                        <p>Compras registradas</p>
+                    </div>
+                    <div class="stat-card">
+                        <span>Em andamento</span>
+                        <strong id="pending-orders">0</strong>
+                        <p>Pedidos em processamento</p>
+                    </div>
+                    <div class="stat-card">
+                        <span>Entregues</span>
+                        <strong id="delivered-orders">0</strong>
+                        <p>Compras concluídas</p>
+                    </div>
+                </div>
+
+                <!-- PESQUISA E FILTROS -->
+                <div class="orders-toolbar">
+                    <input type="search" id="search-orders" placeholder="Buscar número do pedido..." aria-label="Buscar número do pedido">
+                    <select id="filter-orders" aria-label="Filtrar pedidos por status">
+                        <option value="todos">Todos os pedidos</option>
+                        <option value="aguardando_pagamento">Aguardando pagamento</option>
+                        <option value="em_preparacao">Em preparação</option>
+                        <option value="enviado">Enviados</option>
+                        <option value="entregue">Entregues</option>
+                        <option value="cancelado">Cancelados</option>
+                    </select>
+                </div>
+
+                <!-- QUANTIDADE DE RESULTADOS -->
+                <div class="orders-results">
+                    <p id="orders-count" aria-live="polite">
+                        Carregando pedidos...
+                    </p>
+                </div>
+
+                <!-- PEDIDOS GERADOS PELO JAVASCRIPT -->
+                <div id="orders-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <a href="../index.html" class="footer-logo">
+                    Casa do Café
+                </a>
+                <p class="footer-description">
+                    O café perfeito começa aqui.
+                </p>
+                <nav class="footer-nav">
+                    <a href="../index.html#sobre">Sobre nós</a>
+                    <span>·</span>
+                    <a href="../index.html#contato">Contato</a>
+                    <span>·</span>
+                    <a href="../index.html#redes-sociais">
+                        Redes sociais
+                    </a>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <p>
+                    &copy; 2026 Casa do Café.
+                    Todos os direitos reservados.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="../assets/js/dados-produtos.js"></script>
+    <script src="../assets/js/carrinho.js"></script>
+    <script src="../assets/js/pedidos.js"></script>
+    <script src="../assets/js/pedidos-page.js"></script>
+</body>
+</html>
