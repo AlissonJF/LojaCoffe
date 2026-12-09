@@ -1,0 +1,310 @@
+/* BANNER DA PÁGINA */
+.page-banner {
+    padding: 65px 0;
+    background-color: #EDE5DA;
+    text-align: center;
+}
+
+.page-banner h1 {
+    margin: 12px 0 15px;
+    color: var(--color-primary);
+    font-family: var(--font-title);
+    font-size: 46px;
+}
+
+.page-banner p {
+    color: var(--color-text-light);
+    font-size: 14px;
+}
+
+/* AUTENTICAÇÃO */
+.auth-section {
+    min-height: 550px;
+    background-color: var(--color-background);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 35px;
+    background-color: var(--color-surface);
+    border: 1px solid #E9E1D7;
+    box-shadow: 0 10px 35px rgba(56, 37, 28, 0.05);
+}
+
+/* ABAS DE AUTENTICAÇÃO */
+.auth-tabs {
+    display: flex;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #DED4C7;
+}
+
+.auth-tabs a {
+    flex: 1;
+    padding: 15px 10px;
+    color: var(--color-text-light);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    border-bottom: 2px solid transparent;
+    transition: var(--transition);
+}
+
+.auth-tabs a:hover {
+    color: var(--color-primary);
+}
+
+.auth-tabs a.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-accent);
+}
+
+/* CABEÇALHO DO FORMULÁRIO */
+.auth-header {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.auth-header h2 {
+    margin-bottom: 12px;
+    color: var(--color-primary);
+    font-family: var(--font-title);
+    font-size: 29px;
+}
+
+.auth-header p {
+    color: var(--color-text-light);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* FORMULÁRIOS */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    color: var(--color-primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    height: 48px;
+    padding: 0 15px;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid #DED4C7;
+    font-family: var(--font-text);
+    font-size: 13px;
+    transition: var(--transition);
+}
+
+.form-group input::placeholder {
+    color: #A69A8D;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(181, 138, 90, 0.12);
+}
+
+.form-group input.input-error {
+    border-color: #B34A4A;
+}
+
+.form-group input.input-success {
+    border-color: #527A45;
+}
+
+/* VISIBILIDADE DA SENHA */
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 85px;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    padding: 5px;
+    background: transparent;
+    border: none;
+    color: var(--color-secondary);
+    font-family: var(--font-text);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.toggle-password:hover {
+    color: var(--color-accent);
+}
+
+/* REQUISITOS DA SENHA */
+.password-requirements {
+    margin-top: 5px;
+    padding: 12px;
+    background-color: var(--color-background);
+}
+
+.password-requirements p {
+    margin-bottom: 8px;
+    color: var(--color-text-light);
+    font-size: 11px;
+}
+
+.password-requirements ul {
+    list-style: none;
+}
+
+.password-requirements li {
+    margin-bottom: 5px;
+    color: var(--color-text-light);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.password-requirements li::before {
+    content: "○";
+    margin-right: 8px;
+}
+
+.password-requirements li.valid {
+    color: #527A45;
+}
+
+.password-requirements li.valid::before {
+    content: "✓";
+}
+
+/* MENSAGENS DOS CAMPOS */
+.field-message {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.field-message.success {
+    color: #527A45;
+}
+
+.field-message.error {
+    color: #B34A4A;
+}
+
+/* BOTÃO DE AUTENTICAÇÃO */
+.btn-auth {
+    width: 100%;
+    padding: 16px;
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    border: none;
+    font-family: var(--font-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-auth:hover:not(:disabled) {
+    background-color: var(--color-secondary);
+}
+
+.btn-auth:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* MENSAGENS DO FORMULÁRIO */
+.form-message {
+    padding: 12px 15px;
+    font-size: 12px;
+    line-height: 1.6;
+    border: 1px solid transparent;
+}
+
+.form-message.success {
+    background-color: #EDF5EA;
+    color: #527A45;
+    border-color: #C8DEC0;
+}
+
+.form-message.error {
+    background-color: #FBEDED;
+    color: #B34A4A;
+    border-color: #EBCACA;
+}
+
+/* RODAPÉ DA AUTENTICAÇÃO */
+.auth-footer {
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid #E9E1D7;
+    text-align: center;
+}
+
+.auth-footer p {
+    margin-bottom: 8px;
+    color: var(--color-text-light);
+    font-size: 12px;
+}
+
+.auth-footer a {
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.auth-footer a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 768px) {
+    .page-banner {
+        padding: 45px 0;
+    }
+
+    .page-banner h1 {
+        font-size: 36px;
+    }
+
+    .auth-section {
+        padding: 50px 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-banner h1 {
+        font-size: 30px;
+    }
+
+    .auth-card {
+        padding: 22px;
+    }
+
+    .auth-header h2 {
+        font-size: 25px;
+    }
+
+    .auth-tabs a {
+        font-size: 12px;
+    }
+}
