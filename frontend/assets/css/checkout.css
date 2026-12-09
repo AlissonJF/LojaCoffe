@@ -547,3 +547,50 @@
         font-size: 25px;
     }
 }
+
+/* CONSULTA DE CEP */
+.cep-message {
+    display: block;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.cep-message:empty {
+    display: none;
+}
+
+.cep-message.loading {
+    color: var(--color-text-light);
+}
+
+.cep-message.success {
+    color: #527A45;
+}
+
+.cep-message.error {
+    color: #B34A4A;
+}
+
+.cep-message.warning {
+    color: #A57925;
+}
+
+/* LOADING DO CEP */
+.cep-message.loading::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border: 2px solid #DED4C7;
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    vertical-align: middle;
+    animation: cep-loading 0.8s linear infinite;
+}
+
+@keyframes cep-loading {
+    to {
+        transform: rotate(360deg);
+    }
+}
