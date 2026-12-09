@@ -1,1 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Carrinho | Casa do Café</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/carrinho.css">
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <a href="../index.html" class="logo">
+                    Casa do Café
+                    <span>Feito para você</span>
+                </a>
+                <div class="header-actions">
+                    <a href="login.html">Minha conta</a>
+                    <a href="carrinho.html" aria-current="page">Carrinho<span id="cart-count">0</span></a>
+                </div>
+            </div>
+        </div>
+        <nav class="header-nav">
+            <div class="container">
+                <a href="../index.html">Início</a>
+                <a href="produtos.html">Produtos</a>
+                <a href="../index.html#sobre">Sobre nós</a>
+                <a href="../index.html#contato">Contato</a>
+            </div>
+        </nav>
+    </header>
+    <main>
+        <!-- BANNER -->
+        <section class="page-banner">
+            <div class="container">
+                <span class="section-subtitle">
+                    SUA SELEÇÃO
+                </span>
+                <h1>Meu carrinho</h1>
+                <p>Revise os produtos da sua compra.</p>
+            </div>
+        </section>
+
+        <!-- CARRINHO -->
+        <section class="cart-section section-padding">
+            <div class="container">
+                <div class="cart-layout">
+                    <!-- LISTAGEM DE PRODUTOS -->
+                    <div class="cart-products">
+                        <div class="cart-heading">
+                            <h2>
+                                Produtos selecionados
+                                (<span id="cart-product-count">0</span>)
+                            </h2>
+                            <button type="button" class="btn-clear-cart" id="clear-cart">
+                                Limpar carrinho
+                            </button>
+                        </div>
+
+                        <!-- ITENS GERADOS PELO JAVASCRIPT -->
+                        <div id="cart-items"></div>
+                        <a href="produtos.html" class="continue-shopping">
+                            &larr; Continuar comprando
+                        </a>
+                    </div>
+
+                    <!-- RESUMO DO PEDIDO -->
+                    <aside class="cart-summary">
+                        <h2>Resumo do pedido</h2>
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <strong id="cart-subtotal">
+                                R$ 0,00
+                            </strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>Frete</span>
+                            <strong id="cart-shipping">
+                                R$ 0,00
+                            </strong>
+                        </div>
+                        <div class="summary-total">
+                            <span>Total do pedido</span>
+                            <strong id="cart-total">
+                                R$ 0,00
+                            </strong>
+                        </div>
+                        <button type="button" class="btn-checkout" id="checkout-button" disabled>
+                            Finalizar compra
+                        </button>
+
+                        <!-- PROGRESSO DO FRETE GRÁTIS -->
+                        <div class="shipping-progress">
+                            <div class="shipping-bar">
+                                <div class="shipping-bar-fill" id="shipping-progress"></div>
+                            </div>
+                            <p id="shipping-message"></p>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <a href="../index.html" class="footer-logo">
+                    CASA DO CAFÉ
+                </a>
+                <p class="footer-description">
+                    O café perfeito começa aqui.
+                </p>
+                <nav class="footer-nav">
+                    <a href="../index.html#sobre">Sobre nós</a>
+                    <span>·</span>
+                    <a href="../index.html#contato">Contato</a>
+                    <span>·</span>
+                    <a href="../index.html#redes-sociais">
+                        Redes sociais
+                    </a>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <p>
+                    &copy; 2026 Casa do Café.
+                    Todos os direitos reservados.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="../assets/js/dados-produtos.js"></script>
+    <script src="../assets/js/carrinho.js"></script>
+    <script src="../assets/js/carrinho-page.js"></script>
+</body>
+</html>
