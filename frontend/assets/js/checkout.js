@@ -320,14 +320,26 @@ checkoutForm.addEventListener("submit", event => {
         e registrar o pedido no banco de dados.
     */
 
+    /* REGISTRAR PEDIDO */
+    try {
+        const registrado = registrarPedido(pedido);
+
+        if (!registrado) {
+            exibirErroCheckout("Não foi possível registrar o pedido.");
+            return;
+        }
+    } catch (erro) {
+        console.error(erro);
+
+        exibirErroCheckout("Não foi possível armazenar o pedido.");
+        return;
+    }
+
+    /* CONFIRMAR PEDIDO */
     pedidoConfirmado = true;
     confirmOrderButton.disabled = true;
-
-    // Simulação de pedido aprovado
     limparCarrinho();
     exibirConfirmacaoPedido(pedido);
-
-    // Remover os dados pessoais do formulário
     checkoutForm.reset();
 });
 
