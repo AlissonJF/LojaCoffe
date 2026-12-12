@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produtos | Administração | Casa do Café</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="admin-page">
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <a href="../index.html" class="logo">CASA DO CAFÉ</a>
+                <div class="header-actions">
+                    <a href="../index.html">Ver loja</a>
+                    <a href="login.html">Minha conta</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="container admin-shell">
+        <header class="admin-heading">
+            <h1>Administração</h1>
+            <p id="admin-account"></p>
+        </header>
+        <p id="admin-message" class="admin-message" role="status">Verificando acesso...</p>
+        <div id="admin-panel" class="admin-layout" hidden>
+            <nav class="admin-nav" aria-label="Áreas administrativas">
+                <a href="admin.html">
+                    <strong>Clientes</strong>
+                    <span>Contas e senhas</span>
+                </a>
+                <a href="admin-produtos.html" aria-current="page">
+                    <strong>Produtos</strong>
+                    <span>Catálogo e cadastro</span>
+                </a>
+            </nav>
+            <section class="admin-surface" aria-labelledby="admin-area-title">
+                <div class="admin-section-header">
+                    <div>
+                        <h2 id="admin-area-title">Produtos</h2>
+                        <p>Consulte o catálogo e cadastre produtos para a loja.</p>
+                    </div>
+                    <button type="button" id="open-product-form" class="admin-button admin-primary" aria-controls="product-registration" aria-expanded="false" disabled>Novo produto</button>
+                </div>
+                <div id="product-registration" class="admin-registration" hidden>
+                    <h3>Cadastrar produto</h3>
+                    <form id="admin-product-form" class="admin-form" method="post">
+                        <label>Nome <input name="nome" required minlength="3" maxlength="150"></label>
+                        <label>Categoria <select name="categoria_id" required><option value="">Selecione uma categoria</option></select></label>
+                        <label class="admin-full">Descrição <textarea name="descricao" required rows="3" maxlength="5000"></textarea></label>
+                        <label>Preço (R$) <input name="preco" type="text" inputmode="decimal" required pattern="[0-9]{1,8}([,.][0-9]{1,2})?" placeholder="0,00"></label>
+                        <label>Estoque <input name="estoque" type="number" inputmode="numeric" required min="0" max="4294967295" step="1"></label>
+                        <label>Imagem (opcional) <input name="imagem" maxlength="255" placeholder="ex.: cafe-arabica.jpg"><small>Nome de um arquivo em assets/images.</small></label>
+                        <label>Destaque (opcional) <input name="destaque" maxlength="30" placeholder="ex.: Especial"></label>
+                        <div class="admin-full admin-actions">
+                            <button type="submit" class="admin-button admin-primary">Salvar produto</button>
+                            <button type="button" id="close-product-form" class="admin-button">Cancelar</button>
+                        </div>
+                        <p id="product-form-message" class="admin-full admin-form-error" role="alert" hidden></p>
+                    </form>
+                </div>
+                <p id="products-count" class="admin-counter" aria-live="polite"></p>
+                <p id="empty-products" class="admin-empty" hidden>Nenhum produto cadastrado.</p>
+                <ul id="admin-products" class="admin-list"></ul>
+            </section>
+        </div>
+    </main>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/admin.js"></script>
+    <script src="../assets/js/admin-produtos.js"></script>
+</body>
+</html>

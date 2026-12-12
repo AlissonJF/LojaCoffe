@@ -113,7 +113,7 @@ function exibirMensagem(elemento, texto, tipo) {
 const loginForm = document.getElementById("login-form");
 
 if (loginForm) {
-    loginForm.addEventListener("submit", event => {
+    loginForm.addEventListener("submit", async event => {
         event.preventDefault();
         const email = document.getElementById("login-email").value.trim();
         const senha = document.getElementById("login-password").value;
@@ -130,19 +130,27 @@ if (loginForm) {
             return;
         }
 
-        /*
-            FUTURA INTEGRAÇÃO COM A API
+        const botao = loginForm.querySelector('button[type="submit"]');
+        if (botao.disabled) {
+            return;
+        }
 
-            POST /api/auth/login.php
-
-            Dados:
-            {
-                email,
-                senha
-            }
-        */
-
-        exibirMensagem(mensagem, "Formulário validado. A autenticação será integrada à API.", "success");
+        botao.disabled = true;
+        try {
+            const sessao = await consultarSessao();
+            const login = await requisitarAPI("auth/login.php", {
+                metodo: "POST",
+                token: sessao.csrf_token,
+                dados: { email, senha }
+            });
+            const destino = destinoAposLogin(login.usuario);
+            window.location.replace(login.usuario.troca_senha_obrigatoria
+                ? "trocar-senha.html?" + new URLSearchParams({ retorno: destino })
+                : destino);
+        } catch (erro) {
+            exibirMensagem(mensagem, mensagemErroAPI(erro), "error");
+            botao.disabled = false;
+        }
     });
 }
 
@@ -150,12 +158,13 @@ if (loginForm) {
 const registerForm = document.getElementById("register-form");
 
 if (registerForm) {
-    registerForm.addEventListener("submit", event => {
+    registerForm.addEventListener("submit", async event => {
         event.preventDefault();
         const nome = document.getElementById("register-name").value.trim();
         const email = document.getElementById("register-email").value.trim();
         const telefone = document.getElementById("register-phone").value.replace(/\D/g, "");
         const senha = registerPassword.value;
+        const confirmarSenha = confirmPassword.value;
         const mensagem = document.getElementById("register-message");
 
         // Validar campos obrigatórios
@@ -188,20 +197,36 @@ if (registerForm) {
             return;
         }
 
-        /*
-            FUTURA INTEGRAÇÃO COM A API
+        const botao = registerForm.querySelector('button[type="submit"]');
+        if (botao.disabled) {
+            return;
+        }
 
-            POST /api/auth/cadastro.php
-
-            Dados:
-            {
-                nome,
-                email,
-                telefone,
-                senha
-            }
-        */
-
-        exibirMensagem(mensagem,"Formulário validado. O cadastro será integrado à API.","success");
+        botao.disabled = true;
+        try {
+            const sessao = await consultarSessao();
+            await requisitarAPI("auth/cadastro.php", {
+                metodo: "POST",
+                token: sessao.csrf_token,
+                dados: { nome, email, telefone, senha, confirmar_senha: confirmarSenha }
+            });
+            const parametros = new URLSearchParams({ cadastro: "1", retorno: destinoAposLogin() });
+            window.location.replace("login.html?" + parametros);
+        } catch (erro) {
+            exibirMensagem(mensagem, mensagemErroAPI(erro), "error");
+            botao.disabled = false;
+        }
     });
+}
+
+/* CONTINUAR APÓS O CADASTRO */
+const parametrosAuth = new URLSearchParams(window.location.search);
+const linkCadastro = document.querySelector(".auth-footer a[href='cadastro.html']");
+
+if (loginForm && parametrosAuth.get("cadastro") === "1") {
+    exibirMensagem(document.getElementById("login-message"), "Cadastro concluído. Entre para continuar.", "success");
+}
+
+if (linkCadastro && parametrosAuth.has("retorno")) {
+    linkCadastro.search = new URLSearchParams({ retorno: destinoAposLogin() });
 }

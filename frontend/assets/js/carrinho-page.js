@@ -8,14 +8,7 @@ const clearCartButton = document.getElementById("clear-cart");
 const checkoutButton = document.getElementById("checkout-button");
 const shippingProgress = document.getElementById("shipping-progress");
 const shippingMessage = document.getElementById("shipping-message");
-
-/* FORMATAÇÃO DE PREÇO */
-function formatarPreco(valor) {
-    return valor.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
-}
+let carrinhoPronto = false;
 
 /* RENDERIZAR CARRINHO */
 function renderizarCarrinho() {
@@ -23,7 +16,7 @@ function renderizarCarrinho() {
     cartItems.innerHTML = "";
     cartProductCount.textContent = itens.length;
     clearCartButton.disabled = itens.length === 0;
-    checkoutButton.disabled = itens.length === 0;
+    checkoutButton.disabled = itens.length === 0 || itens.some(item => item.quantidade > item.estoque);
 
     if (itens.length === 0) {
         renderizarCarrinhoVazio();
@@ -37,23 +30,24 @@ function renderizarCarrinho() {
 
         card.innerHTML = `
             <div class="cart-item-image">
-                <img src="../assets/images/${item.imagem}" alt="${item.nome}">
+                ${gerarImagemProduto(item, "../assets/images")}
             </div>
             <div class="cart-item-info">
                 <span class="cart-item-category">
-                    ${item.categoriaNome}
+                    ${escaparHTML(item.categoriaNome)}
                 </span>
-                <h3>${item.nome}</h3>
+                <h3>${escaparHTML(item.nome)}</h3>
                 <span class="cart-item-price">
-                    ${formatarPreco(item.preco)} / unidade
+                    ${item.indisponivel ? "Remova este item para continuar." : `${formatarPreco(item.preco)} / unidade`}
                 </span>
+                ${!item.indisponivel && item.quantidade > item.estoque ? `<p>Estoque disponível: ${item.estoque}</p>` : ""}
             </div>
             <div class="cart-item-actions">
                 <strong class="cart-item-subtotal">
                     ${formatarPreco(item.subtotal)}
                 </strong>
                 <div class="quantity-control">
-                    <button type="button" class="quantity-btn" data-action="decrease" data-id="${item.id}" aria-label="Diminuir quantidade de ${item.nome}" ${item.quantidade <= 1 ? "disabled" : ""}>
+                    <button type="button" class="quantity-btn" data-action="decrease" data-id="${item.id}" aria-label="Diminuir quantidade de ${escaparHTML(item.nome)}" ${item.indisponivel || item.quantidade <= 1 ? "disabled" : ""}>
                         &minus;
                     </button>
 
@@ -61,7 +55,7 @@ function renderizarCarrinho() {
                         ${item.quantidade}
                     </span>
 
-                    <button type="button" class="quantity-btn" data-action="increase" data-id="${item.id}" aria-label="Aumentar quantidade de ${item.nome}" ${item.quantidade >= item.estoque ? "disabled" : ""} > + </button>
+                    <button type="button" class="quantity-btn" data-action="increase" data-id="${item.id}" aria-label="Aumentar quantidade de ${escaparHTML(item.nome)}" ${item.quantidade >= item.estoque ? "disabled" : ""} > + </button>
                 </div>
                 <button type="button" class="btn-remove-item" data-action="remove" data-id="${item.id}">
                     Remover
@@ -186,13 +180,23 @@ checkoutButton.addEventListener("click", () => {
 });
 
 /* INICIALIZAÇÃO */
-document.addEventListener("DOMContentLoaded", () => {
-    renderizarCarrinho();
+clearCartButton.disabled = true;
+checkoutButton.disabled = true;
+cartItems.textContent = "Carregando carrinho...";
+
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        await carregarProdutos();
+        carrinhoPronto = true;
+        renderizarCarrinho();
+    } catch (erro) {
+        cartItems.textContent = mensagemErroAPI(erro);
+    }
 });
 
 /* SINCRONIZAÇÃO ENTRE ABAS */
 window.addEventListener("storage", event => {
-    if (event.key === CARRINHO_KEY || event.key === null) {
+    if (carrinhoPronto && (event.key === CARRINHO_KEY || event.key === null)) {
         renderizarCarrinho();
     }
 });

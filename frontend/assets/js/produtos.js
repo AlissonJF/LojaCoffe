@@ -3,14 +3,8 @@ const productList = document.getElementById("product-list");
 const productCount = document.getElementById("product-count");
 const searchInput = document.getElementById("search-products");
 const sortSelect = document.getElementById("sort-products");
-const filterButtons = document.querySelectorAll(".filter-btn");
+const catalogFilters = document.querySelector(".catalog-filters");
 let categoriaAtual = "todos";
-
-/* FORMATAÇÃO DE PREÇOS */
-function formatarPreco(valor)
-{
-    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 /* RENDERIZAR PRODUTOS */
 function renderizarProdutos(lista)
@@ -28,34 +22,7 @@ function renderizarProdutos(lista)
         return;
     }
 
-    lista.forEach(produto => {
-        const disponivel = produto.estoque > 0;
-        const card = document.createElement("article");
-        card.classList.add("product-card");
-        card.innerHTML = `
-            <div class="product-image">
-                <img src="../assets/images/${produto.imagem}" alt="${produto.nome}" loading="lazy">
-                ${produto.destaque ? `<span class="product-tag">${produto.destaque}</span>` : ''}
-            </div>
-            <div class="product-info">
-                <span class="product-category">
-                    ${produto.categoriaNome}
-                </span>
-                <h3>${produto.nome}</h3>
-                <p>${produto.descricao}</p>
-                <span class="product-stock ${disponivel ? "" : "out-of-stock"}">
-                    ${disponivel ? `${produto.estoque} unidades disponíveis` : "Produto indisponível"}
-                </span>
-                <div class="product-footer">
-                    <strong>${formatarPreco(produto.preco)}</strong>
-                    <button type="button" class="btn-add-cart" data-id="${produto.id}" ${disponivel ? "" : "disabled"}>
-                        ${disponivel ? "Adicionar" : "Esgotado"}
-                    </button>
-                </div>
-            </div>`;
-        
-        productList.appendChild(card);
-    });
+    productList.append(...lista.map(produto => criarCardProduto(produto, "../assets/images", true)));
 }
 
 /* FILTRAR PRODUTOS */
@@ -103,31 +70,32 @@ function filtrarProdutos() {
 
 /* EVENTOS */
 function atualizarFiltroAtivo() {
-    filterButtons.forEach(button => {
+    catalogFilters.querySelectorAll(".filter-btn").forEach(button => {
         const ativo = button.dataset.category === categoriaAtual;
         button.classList.toggle("active", ativo);
         button.setAttribute("aria-pressed", String(ativo));
     });
 }
 
-filterButtons.forEach(button => {
-    button.addEventListener("click", () => {
-        categoriaAtual = button.dataset.category;
-        atualizarFiltroAtivo();
-        filtrarProdutos();
-    });
+catalogFilters.addEventListener("click", event => {
+    const button = event.target.closest(".filter-btn");
+    if (!button || searchInput.disabled) {
+        return;
+    }
+
+    categoriaAtual = button.dataset.category;
+    atualizarFiltroAtivo();
+    filtrarProdutos();
 });
 
 searchInput.addEventListener("input", filtrarProdutos);
 sortSelect.addEventListener("change", filtrarProdutos);
 
 /* CATEGORIA RECEBIDA PELA URL */
-function carregarCategoriaURL() {
+function carregarCategoriaURL(categorias) {
     const parametros = new URLSearchParams(window.location.search);
     const categoria = parametros.get("categoria");
-    const categoriasValidas = ["todos", "graos", "moidos", "acessorios"];
-
-    if (categoriasValidas.includes(categoria)) {
+    if (categorias.some(item => item.slug === categoria)) {
         categoriaAtual = categoria;
     }
 
@@ -135,32 +103,28 @@ function carregarCategoriaURL() {
 }
 
 /* INICIALIZAÇÃO */
-carregarCategoriaURL();
-filtrarProdutos();
+productList.addEventListener("click", adicionarProdutoPeloBotao);
+searchInput.disabled = true;
+sortSelect.disabled = true;
 
-/* ADICIONAR AO CARRINHO */
-productList.addEventListener("click", event => {
-    const button = event.target.closest(".btn-add-cart");
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const [categorias] = await Promise.all([carregarCategorias(), carregarProdutos()]);
 
-    if (!button || button.disabled) {
-        return;
+        categorias.forEach(categoria => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "filter-btn";
+            button.dataset.category = categoria.slug;
+            button.textContent = categoria.nome;
+            catalogFilters.appendChild(button);
+        });
+
+        carregarCategoriaURL(categorias);
+        filtrarProdutos();
+        searchInput.disabled = false;
+        sortSelect.disabled = false;
+    } catch (erro) {
+        productCount.textContent = mensagemErroAPI(erro);
     }
-
-    const produtoId = Number(button.dataset.id);
-    const adicionado = adicionarAoCarrinho(produtoId);
-
-    if (!adicionado) {
-        alert("Limite de estoque atingido.");
-        return;
-    }
-
-    button.textContent = "Adicionado!";
-    button.classList.add("added");
-    button.disabled = true;
-
-    setTimeout(() => {
-        button.textContent = "Adicionar";
-        button.classList.remove("added");
-        button.disabled = false;
-    }, 1000);
 });

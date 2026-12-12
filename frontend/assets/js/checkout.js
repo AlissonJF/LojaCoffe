@@ -11,13 +11,13 @@ const selectedPayment = document.getElementById("selected-payment");
 const paymentOptions = document.querySelectorAll('input[name="pagamento"]');
 const orderConfirmation = document.getElementById("order-confirmation");
 let pedidoConfirmado = false;
+let enviandoPedido = false;
+let sessaoCheckout;
+confirmOrderButton.disabled = true;
 
-/* FORMATAÇÃO DE PREÇO */
-function formatarPreco(valor) {
-    return valor.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+function atualizarBotaoConfirmacao() {
+    confirmOrderButton.disabled = !sessaoCheckout || enviandoPedido || pedidoConfirmado ||
+        cepEmConsulta || obterItensCarrinho().length === 0;
 }
 
 /* VERIFICAR CARRINHO */
@@ -43,10 +43,10 @@ function renderizarProdutosCheckout() {
 
         card.innerHTML = `
             <div class="checkout-item-image">
-                <img src="../assets/images/${item.imagem}" alt="${item.nome}">
+                ${gerarImagemProduto(item, "../assets/images")}
             </div>
             <div class="checkout-item-info">
-                <h3>${item.nome}</h3>
+                <h3>${escaparHTML(item.nome)}</h3>
                 <span>
                     ${item.quantidade}
                     ${item.quantidade === 1 ? "unidade" : "unidades"}
@@ -59,7 +59,7 @@ function renderizarProdutosCheckout() {
         checkoutItems.appendChild(card);
     });
 
-    confirmOrderButton.disabled = itens.length === 0 || cepEmConsulta || pedidoConfirmado;
+    atualizarBotaoConfirmacao();
     atualizarResumoCheckout();
 }
 
@@ -209,7 +209,7 @@ async function consultarCep(cep) {
         if (cepController === controller) {
             cepController = null;
             cepEmConsulta = false;
-            confirmOrderButton.disabled = pedidoConfirmado || obterItensCarrinho().length === 0;
+            atualizarBotaoConfirmacao();
         }
     }
 }
@@ -239,7 +239,7 @@ cepInput.addEventListener("input", () => {
         ultimoCepConsultado = "";
         limparEndereco();
         exibirMensagemCep("");
-        confirmOrderButton.disabled = pedidoConfirmado || obterItensCarrinho().length === 0;
+        atualizarBotaoConfirmacao();
     }
 
     // Consultar somente quando possuir 8 dígitos
@@ -264,23 +264,6 @@ cepInput.addEventListener("blur", () => {
     if (!cepEmConsulta && !cepNaoEncontrado && cep !== ultimoCepConsultado) {
         consultarCep(cep);
     }
-});
-
-/* MÁSCARA DE TELEFONE */
-const checkoutPhone = document.getElementById("checkout-phone");
-
-checkoutPhone.addEventListener("input", () => {
-    let telefone = checkoutPhone.value.replace(/\D/g, "").slice(0, 11);
-
-    if (telefone.length > 10) {
-        telefone = telefone.replace(/^(\d{2})(\d{5})(\d{4})$/,"($1) $2-$3");
-    } else if (telefone.length > 6) {
-        telefone = telefone.replace(/^(\d{2})(\d{4})(\d{1,4})$/,"($1) $2-$3");
-    } else if (telefone.length > 2) {
-        telefone = telefone.replace(/^(\d{2})(\d+)$/, "($1) $2");
-    }
-
-    checkoutPhone.value = telefone;
 });
 
 /* MÉTODOS DE PAGAMENTO */
@@ -351,12 +334,6 @@ function obterDadosCheckout() {
     const dados = new FormData(checkoutForm);
 
     return {
-        cliente: {
-            nome: dados.get("nome").trim(),
-            email: dados.get("email").trim(),
-            telefone: dados.get("telefone").replace(/\D/g, "")
-        },
-
         endereco: {
             cep: dados.get("cep").replace(/\D/g, ""),
             logradouro: dados.get("logradouro").trim(),
@@ -373,20 +350,7 @@ function obterDadosCheckout() {
 
 /* VALIDAR CHECKOUT */
 function validarCheckout(dados) {
-    const cliente = dados.cliente;
     const endereco = dados.endereco;
-
-    if (cliente.nome.length < 3) {
-        return "Informe um nome válido.";
-    }
-
-    if (!cliente.email) {
-        return "Informe seu e-mail.";
-    }
-
-    if (cliente.telefone.length !== 10 && cliente.telefone.length !== 11) {
-        return "Informe um telefone válido.";
-    }
 
     if (endereco.cep.length !== 8) {
         return "Informe um CEP válido.";
@@ -427,15 +391,6 @@ function validarCheckout(dados) {
     return null;
 }
 
-/* NÚMERO DO PEDIDO */
-function gerarNumeroPedido() {
-    const bytes = new Uint8Array(4);
-    crypto.getRandomValues(bytes);
-    const codigo = Array.from(bytes).map(byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
-
-    return `CH-${codigo}`;
-}
-
 /* CONFIRMAÇÃO DO PEDIDO */
 function exibirConfirmacaoPedido(pedido) {
     document.getElementById("order-number").textContent = pedido.numero;
@@ -458,102 +413,101 @@ function exibirConfirmacaoPedido(pedido) {
 }
 
 /* FINALIZAR PEDIDO */
-checkoutForm.addEventListener("submit", event => {
+checkoutForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    if (pedidoConfirmado) {
+    if (!sessaoCheckout || enviandoPedido || pedidoConfirmado) {
         return;
     }
 
     limparErroCheckout();
     const dados = obterDadosCheckout();
-    const erro = validarCheckout(dados);
+    const erroValidacao = validarCheckout(dados);
 
-    if (erro) {
-        exibirErroCheckout(erro);
+    if (erroValidacao) {
+        exibirErroCheckout(erroValidacao);
         return;
     }
 
-    const itens = obterItensCarrinho();
-    const totais = calcularTotaisCarrinho();
+    dados.itens = obterItensCarrinho().map(item => ({
+        produto_id: item.id,
+        quantidade: item.quantidade
+    }));
 
-    const pedido = {
-        numero: gerarNumeroPedido(),
-        cliente: dados.cliente,
-        endereco: dados.endereco,
-        pagamento: dados.pagamento,
+    enviandoPedido = true;
+    atualizarBotaoConfirmacao();
 
-        itens: itens.map(item => ({
-            produto_id: item.id,
-            nome_produto: item.nome,
-            quantidade: item.quantidade,
-            preco_unitario: item.preco,
-            subtotal: item.subtotal
-        })),
-
-        subtotal: totais.subtotal,
-        frete: totais.frete,
-        total: totais.total,
-        status_pagamento: "aprovado",
-        status_pedido: "em_preparacao",
-        simulado: true,
-        criado_em: new Date().toISOString()
-    };
-
-    /*
-        FUTURA INTEGRAÇÃO COM A API
-
-        POST /api/pedidos/criar.php
-
-        O servidor deverá validar os dados,
-        recalcular os valores, verificar o estoque
-        e registrar o pedido no banco de dados.
-    */
-
-    /* REGISTRAR PEDIDO */
+    let pedido;
     try {
-        const registrado = registrarPedido(pedido);
-
-        if (!registrado) {
-            exibirErroCheckout("Não foi possível registrar o pedido.");
+        pedido = await registrarPedido(dados, sessaoCheckout.csrf_token);
+    } catch (erro) {
+        if (erro.status === 401) {
+            window.location.replace("login.html?retorno=checkout.html");
             return;
         }
-    } catch (erro) {
-        console.error(erro);
 
-        exibirErroCheckout("Não foi possível armazenar o pedido.");
+        exibirErroCheckout(mensagemErroAPI(erro));
+        if (erro.status === 409) {
+            try {
+                await carregarProdutos();
+                renderizarProdutosCheckout();
+            } catch {
+                // Mantém a mensagem do pedido se a atualização do catálogo falhar.
+            }
+        }
         return;
+    } finally {
+        enviandoPedido = false;
+        atualizarBotaoConfirmacao();
     }
 
-    /* CONFIRMAR PEDIDO */
     pedidoConfirmado = true;
-    confirmOrderButton.disabled = true;
-    limparCarrinho();
+    atualizarBotaoConfirmacao();
     exibirConfirmacaoPedido(pedido);
+
+    const saldoCarrinho = obterCarrinho().map(item => {
+        const comprado = dados.itens.find(produto => produto.produto_id === item.id);
+        return { ...item, quantidade: item.quantidade - (comprado?.quantidade ?? 0) };
+    }).filter(item => item.quantidade > 0);
+
+    salvarCarrinho(saldoCarrinho);
     checkoutForm.reset();
 });
 
 /* INICIALIZAÇÃO DO CHECKOUT */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     if (!verificarCarrinho()) {
         return;
     }
 
-    renderizarProdutosCheckout();
-    atualizarFormaPagamento();
+    try {
+        const sessao = await consultarSessao();
+        if (!sessao.autenticado) {
+            window.location.replace("login.html?retorno=checkout.html");
+            return;
+        }
+
+        await carregarProdutos();
+        sessaoCheckout = sessao;
+        document.getElementById("checkout-name").value = sessao.usuario.nome;
+        document.getElementById("checkout-email").value = sessao.usuario.email;
+        document.getElementById("checkout-phone").value = sessao.usuario.telefone || "";
+        renderizarProdutosCheckout();
+        atualizarFormaPagamento();
+    } catch (erro) {
+        exibirErroCheckout(mensagemErroAPI(erro));
+    }
 });
 
 /* SINCRONIZAÇÃO ENTRE ABAS */
 window.addEventListener("storage", event => {
-    if (pedidoConfirmado) {
+    if (!sessaoCheckout || enviandoPedido || pedidoConfirmado) {
         return;
     }
 
     if (event.key === CARRINHO_KEY || event.key === null) {
-        if (!verificarCarrinho()) {
-            return;
+        if (verificarCarrinho()) {
+            renderizarProdutosCheckout();
         }
-
-        renderizarProdutosCheckout();
     }
 });

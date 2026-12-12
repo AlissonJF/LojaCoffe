@@ -1,69 +1,72 @@
-/* BANCO DE DADOS SIMULADO */
-const produtos = [
-    {
-        id: 1,
-        nome: "Café Especial Arábica",
-        categoria: "graos",
-        categoriaNome: "Café em grãos",
-        descricao: "Notas de chocolate, caramelo e frutas amarelas.",
-        preco: 39.90,
-        estoque: 25,
-        imagem: "cafe-arabica.jpg",
-        destaque: "Destaque"
-    },
-    {
-        id: 2,
-        nome: "Café Gourmet Premium",
-        categoria: "moidos",
-        categoriaNome: "Café moído",
-        descricao: "Aroma intenso, corpo equilibrado e sabor marcante.",
-        preco: 34.90,
-        estoque: 18,
-        imagem: "cafe-gourmet.jpg",
-        destaque: "Popular"
-    },
-    {
-        id: 3,
-        nome: "Café Colômbia Supremo",
-        categoria: "graos",
-        categoriaNome: "Café em grãos",
-        descricao: "Notas cítricas, acidez delicada e finalização doce.",
-        preco: 49.90,
-        estoque: 12,
-        imagem: "cafe-colombia.jpg",
-        destaque: "Especial"
-    },
-    {
-        id: 4,
-        nome: "Café Intenso",
-        categoria: "moidos",
-        categoriaNome: "Café moído",
-        descricao: "Torra escura com sabor intenso e encorpado.",
-        preco: 29.90,
-        estoque: 0,
-        imagem: "cafe-intenso.jpg",
-        destaque: ""
-    },
-    {
-        id: 5,
-        nome: "Prensa Francesa",
-        categoria: "acessorios",
-        categoriaNome: "Acessórios",
-        descricao: "Prepare seu café com praticidade e elegância.",
-        preco: 89.90,
-        estoque: 8,
-        imagem: "prensa-francesa.jpg",
-        destaque: ""
-    },
-    {
-        id: 6,
-        nome: "Moedor Manual de Café",
-        categoria: "acessorios",
-        categoriaNome: "Acessórios",
-        descricao: "Moagem ajustável para diferentes métodos de preparo.",
-        preco: 119.90,
-        estoque: 10,
-        imagem: "moedor-manual.jpg",
-        destaque: ""
+let produtos = [];
+
+async function carregarProdutos() {
+    const dados = await requisitarAPI("produtos/listar.php");
+    produtos = dados.produtos;
+}
+
+function carregarCategorias() {
+    return requisitarAPI("categorias/listar.php");
+}
+
+function formatarPreco(valor) {
+    return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function gerarImagemProduto(produto, pastaImagens) {
+    if (!produto.imagem) {
+        return "";
     }
-];
+
+    return `<img src="${pastaImagens}/${encodeURIComponent(produto.imagem)}" alt="${escaparHTML(produto.nome)}" loading="lazy">`;
+}
+
+function criarCardProduto(produto, pastaImagens, mostrarEstoque = false) {
+    const disponivel = produto.estoque > 0;
+    const card = document.createElement("article");
+    card.className = "product-card";
+    card.innerHTML = `
+        <div class="product-image">
+            ${gerarImagemProduto(produto, pastaImagens)}
+            ${produto.destaque ? `<span class="product-tag">${escaparHTML(produto.destaque)}</span>` : ""}
+        </div>
+        <div class="product-info">
+            <span class="product-category">${escaparHTML(produto.categoriaNome)}</span>
+            <h3>${escaparHTML(produto.nome)}</h3>
+            <p>${escaparHTML(produto.descricao)}</p>
+            ${mostrarEstoque ? `
+                <span class="product-stock ${disponivel ? "" : "out-of-stock"}">
+                    ${disponivel ? `${produto.estoque} unidades disponíveis` : "Produto indisponível"}
+                </span>` : ""}
+            <div class="product-footer">
+                <strong>${formatarPreco(produto.preco)}</strong>
+                <button type="button" class="btn-add-cart" data-id="${produto.id}" ${disponivel ? "" : "disabled"}>
+                    ${disponivel ? "Adicionar" : "Esgotado"}
+                </button>
+            </div>
+        </div>`;
+
+    return card;
+}
+
+function adicionarProdutoPeloBotao(event) {
+    const button = event.target.closest(".btn-add-cart");
+    if (!button || button.disabled) {
+        return;
+    }
+
+    if (!adicionarAoCarrinho(Number(button.dataset.id))) {
+        alert("Limite de estoque atingido.");
+        return;
+    }
+
+    button.textContent = "Adicionado!";
+    button.classList.add("added");
+    button.disabled = true;
+
+    setTimeout(() => {
+        button.textContent = "Adicionar";
+        button.classList.remove("added");
+        button.disabled = false;
+    }, 1000);
+}

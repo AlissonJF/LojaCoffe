@@ -6,6 +6,7 @@ const filterOrders = document.getElementById("filter-orders");
 const totalOrders = document.getElementById("total-orders");
 const pendingOrders = document.getElementById("pending-orders");
 const deliveredOrders = document.getElementById("delivered-orders");
+let pedidosCarregados = [];
 
 /* STATUS DOS PEDIDOS */
 const statusPedidos = {
@@ -40,7 +41,7 @@ function formatarPreco(valor) {
 
 /* FORMATAÇÃO DE DATA */
 function formatarData(data) {
-    const dataPedido = new Date(data);
+    const dataPedido = new Date(String(data ?? "").replace(" ", "T"));
 
     if (Number.isNaN(dataPedido.getTime())) {
         return "Data indisponível";
@@ -52,16 +53,9 @@ function formatarData(data) {
     });
 }
 
-/* PROTEGER TEXTOS NO HTML */
-function escaparHTML(valor) {
-    const elemento = document.createElement("div");
-    elemento.textContent = String(valor ?? "");
-    return elemento.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
 /* ESTATÍSTICAS */
 function atualizarEstatisticas() {
-    const estatisticas = obterEstatisticasPedidos();
+    const estatisticas = obterEstatisticasPedidos(pedidosCarregados);
     totalOrders.textContent = estatisticas.total;
     pendingOrders.textContent = estatisticas.andamento;
     deliveredOrders.textContent = estatisticas.entregues;
@@ -276,7 +270,7 @@ ordersList.addEventListener("click", event => {
 
 /* HISTÓRICO VAZIO */
 function renderizarPedidosVazios() {
-    const possuiPedidos = obterPedidos().length > 0;
+    const possuiPedidos = pedidosCarregados.length > 0;
 
     ordersList.innerHTML = `
         <div class="empty-orders">
@@ -321,7 +315,7 @@ function renderizarPedidosVazios() {
 function filtrarPedidos() {
     const pesquisa = searchOrders.value.trim().replace(/^#/, "").toLowerCase();
     const status = filterOrders.value;
-    let pedidos = obterPedidos();
+    let pedidos = pedidosCarregados;
 
     if (status !== "todos") {
         pedidos = pedidos.filter(pedido => pedido.status_pedido === status);
@@ -333,8 +327,6 @@ function filtrarPedidos() {
         );
     }
 
-    pedidos.sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em));
-
     renderizarPedidos(pedidos);
 }
 
@@ -343,16 +335,24 @@ searchOrders.addEventListener("input",filtrarPedidos);
 filterOrders.addEventListener("change",filtrarPedidos);
 
 /* INICIALIZAÇÃO */
-document.addEventListener("DOMContentLoaded", () => {
-    atualizarEstatisticas();
-    filtrarPedidos();
-});
+searchOrders.disabled = true;
+filterOrders.disabled = true;
 
-
-/* SINCRONIZAÇÃO ENTRE ABAS */
-window.addEventListener("storage", event => {
-    if (event.key === PEDIDOS_KEY || event.key === null) {
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        pedidosCarregados = await obterPedidos();
         atualizarEstatisticas();
         filtrarPedidos();
+        searchOrders.disabled = false;
+        filterOrders.disabled = false;
+    } catch (erro) {
+        ordersCount.textContent = mensagemErroAPI(erro);
+        if (erro.status === 401) {
+            ordersCount.textContent = "Entre na sua conta para ver seus pedidos.";
+            ordersList.innerHTML = `
+                <div class="empty-orders">
+                    <a href="login.html?retorno=pedidos.html" class="btn-primary">Entrar</a>
+                </div>`;
+        }
     }
 });

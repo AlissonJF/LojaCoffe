@@ -1,0 +1,14 @@
+# Dependências
+node_modules/
+
+# Arquivos de compilação
+dist/
+
+# Configurações privadas
+config/database.local.php
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trocar senha | Casa do Café</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/auth.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <a href="../index.html" class="logo">CASA DO CAFÉ</a>
+                <div class="header-actions">
+                    <a href="login.html">Minha conta</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section class="auth-section section-padding">
+            <div class="container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h1>Trocar senha</h1>
+                        <p>Substitua a senha temporária para continuar. Use pelo menos oito caracteres, com uma letra e um número.</p>
+                    </div>
+                    <form id="change-password-form" class="auth-form" method="post">
+                        <fieldset id="change-password-fields" disabled>
+                            <div class="form-group">
+                                <label for="new-password">Nova senha</label>
+                                <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-new-password">Confirmar nova senha</label>
+                                <input id="confirm-new-password" type="password" autocomplete="new-password" minlength="8" required>
+                            </div>
+                            <button type="submit" class="btn-auth">Salvar nova senha</button>
+                        </fieldset>
+                        <p id="change-password-message" role="status" class="form-message" hidden></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/trocar-senha.js"></script>
+</body>
+</html>

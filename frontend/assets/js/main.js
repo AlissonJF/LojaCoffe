@@ -1,26 +1,18 @@
 /* PRODUTOS EM DESTAQUE */
-document.addEventListener("DOMContentLoaded", () => {
-    const buttons = document.querySelectorAll(".featured-products .btn-add-cart");
+document.addEventListener("DOMContentLoaded", async () => {
+    const listaDestaques = document.getElementById("featured-products");
+    listaDestaques.addEventListener("click", adicionarProdutoPeloBotao);
 
-    buttons.forEach(button => {
-        button.addEventListener("click", () => {
-            const produtoId = Number(button.dataset.id);
-            const adicionado = adicionarAoCarrinho(produtoId);
+    try {
+        await carregarProdutos();
+        const destaques = produtos.filter(produto => produto.destaque);
+        const cards = destaques.map(produto => criarCardProduto(produto, "assets/images"));
+        listaDestaques.replaceChildren(...cards);
 
-            if (!adicionado) {
-                alert("Limite de estoque atingido.");
-                return;
-            }
-
-            button.textContent = "Adicionado!";
-            button.classList.add("added");
-            button.disabled = true;
-
-            setTimeout(() => {
-                button.textContent = "Adicionar";
-                button.classList.remove("added");
-                button.disabled = false;
-            }, 1000);
-        });
-    });
+        if (cards.length === 0) {
+            listaDestaques.textContent = "Nenhum produto em destaque.";
+        }
+    } catch (erro) {
+        listaDestaques.textContent = mensagemErroAPI(erro);
+    }
 });

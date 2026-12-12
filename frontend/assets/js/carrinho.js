@@ -64,7 +64,8 @@ function alterarQuantidade(produtoId, quantidade) {
         return false;
     }
 
-    if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > produto.estoque) {
+    if (!Number.isInteger(quantidade) || quantidade < 1 ||
+        (quantidade > produto.estoque && quantidade >= item.quantidade)) {
         return false;
     }
 
@@ -101,11 +102,20 @@ function obterItensCarrinho() {
         );
 
         if (!produto) {
-            return null;
+            return {
+                id: item.id,
+                nome: "Produto indisponível",
+                categoriaNome: "",
+                quantidade: item.quantidade,
+                preco: 0,
+                estoque: 0,
+                subtotal: 0,
+                indisponivel: true
+            };
         }
 
         return {...produto, quantidade: item.quantidade, subtotal: (Math.round(produto.preco * 100) * item.quantidade) / 100};
-    }).filter(item => item !== null);
+    });
 }
 
 /* CALCULAR TOTAIS */
