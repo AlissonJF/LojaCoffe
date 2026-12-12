@@ -24,6 +24,7 @@ async function requisitarAPI(rota, { metodo = "GET", dados, token } = {}) {
         const erro = new Error(resultado?.mensagem || "Não foi possível concluir a solicitação.");
         erro.status = resposta.status;
         erro.campos = resultado?.erros;
+        erro.dados = resultado?.dados;
         throw erro;
     }
 

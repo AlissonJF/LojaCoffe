@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../helpers/response.php';
 require_once __DIR__ . '/../helpers/request.php';
 require_once __DIR__ . '/../helpers/auth.php';
 require_once __DIR__ . '/../helpers/produtos.php';
@@ -11,68 +10,42 @@ validarMetodoHTTP(['PATCH']);
 exigirAutenticacao();
 validarTokenCSRF();
 
+$pdo = null;
+
 try {
     $pdo = conectarBanco();
-
     exigirAdministradorAtivo($pdo);
-
     $dados = obterDadosJSON();
+    $id = validarIdProduto($dados['id'] ?? null);
 
-    $id = validarIdProduto(
-        $dados['id'] ?? null
-    );
-
-    $consulta = $pdo->prepare(
-        'SELECT
-            id,
-            nome,
-            ativo
-         FROM produtos
-         WHERE id = :id
-         LIMIT 1'
-    );
-
-    $consulta->execute([
-        'id' => $id
-    ]);
-
-    $produto = $consulta->fetch();
+    $pdo->beginTransaction();
+    $produto = bloquearProduto($pdo, $id);
 
     if (!$produto) {
+        $pdo->rollBack();
         responderErro('Produto não encontrado.', 404);
     }
 
     if ((int) $produto['ativo'] === 0) {
-        responderSucesso('O produto já está desativado.',
-            [
-                'id' => $id,
-                'ativo' => false
-            ]
-        );
+        $pdo->commit();
+        responderSucesso('O produto já está desativado.', ['id' => $id, 'ativo' => false]);
     }
 
-    $consulta = $pdo->prepare(
-        'UPDATE produtos
-         SET ativo = 0
-         WHERE id = :id'
-    );
+    if (produtoEmPedidoAndamento($pdo, $id)) {
+        $pdo->rollBack();
+        responderErro('O produto está em um pedido em andamento. Aguarde a conclusão ou o cancelamento do pedido para retirá-lo.', 409);
+    }
 
-    $consulta->execute([
-        'id' => $id
-    ]);
+    $consulta = $pdo->prepare('UPDATE produtos SET ativo = 0 WHERE id = :id');
+    $consulta->execute(['id' => $id]);
+    $pdo->commit();
 
-    responderSucesso(
-        'Produto desativado com sucesso.',
-        [
-            'id' => $id,
-            'ativo' => false
-        ]
-    );
+    responderSucesso('Produto retirado da loja.', ['id' => $id, 'ativo' => false]);
 } catch (Throwable $erro) {
-    error_log(
-        'Erro ao desativar produto: ' .
-        $erro->getMessage()
-    );
+    if ($pdo !== null && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
 
+    error_log('Erro ao desativar produto: ' . $erro->getMessage());
     responderErro('Não foi possível desativar o produto.', 500);
 }

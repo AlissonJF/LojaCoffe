@@ -35,6 +35,29 @@ function validarIdProduto($valor): int
     return $id;
 }
 
+/* Serializa mudanças com a baixa de estoque do checkout. */
+function bloquearProduto(PDO $pdo, int $id): array|false
+{
+    $consulta = $pdo->prepare('SELECT ativo, estoque FROM produtos WHERE id = :id FOR UPDATE');
+    $consulta->execute(['id' => $id]);
+    return $consulta->fetch();
+}
+
+/* O produto deve estar bloqueado antes desta consulta. */
+function produtoEmPedidoAndamento(PDO $pdo, int $id): bool
+{
+    $consulta = $pdo->prepare(
+        "SELECT 1
+         FROM itens_pedido AS item
+         INNER JOIN pedidos AS pedido ON pedido.id = item.pedido_id
+         WHERE item.produto_id = :id
+           AND pedido.status_pedido IN ('aguardando_pagamento', 'em_preparacao', 'enviado')
+         LIMIT 1"
+    );
+    $consulta->execute(['id' => $id]);
+    return (bool) $consulta->fetchColumn();
+}
+
 /* Verifica se uma categoria existe e está ativa. */
 function categoriaValida(PDO $pdo, int $categoriaId): bool
 {

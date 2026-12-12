@@ -1,63 +1,80 @@
-# 1. Definição do Projeto
-## Casa do Café
-### Sistema de E-commerce - Loja de Café
-Uma plataforma de comércio eletrônico para comercialização de produtos relacionados ao universo do café, permitindo gerenciamento administrativo, navegação pelo catálogo, realização de compras e consulta de pedidos.
+# Casa do Café
 
-## 2. Tecnologias usadas
+Loja virtual de cafés e acessórios com catálogo, carrinho, checkout e acompanhamento de pedidos. A aplicação também inclui um painel para administrar clientes, produtos e estoque.
 
-| Camada | Tecnologia |
-|---|---|
-| Front-end | HTML5, CSS3 e JavaScript |
-| Estilização | Bootstrap 5 ou CSS próprio |
-| Back-end | PHP 8+ |
-| API | PHP (REST API) |
-| Banco de Dados | MySQL |
-| Ambiente Local | Extensão do VSCode (ou XAMPP) |
-| Gerenciamento do Banco | phpMyAdmin |
-| Versionamento | GitHub |
+**HTML, CSS e JavaScript** · **Vite** · **PHP com PDO** · **MySQL / MariaDB**
 
-## Regras de Negócio
-- Produtos:
-  - Todo produto deverá possuir um identificador único.
-  - Todo produto deverá possuir nome, descrição, preço, categoria e quantidade em estoque.
-  - O preço deverá ser maior que zero.
-  - Não será permitido vender produtos sem estoque disponível.
-  - Produtos poderão ser desativados sem que seus registros sejam excluídos do banco de dados.
-  - Toda alteração de estoque deverá ser refletida no banco de dados.
- 
-- Clientes:
-  - O cliente deverá possuir cadastro para realizar a compra.
-  - O e-mail deverá ser único.
-  - As senhas deverão ser armazenadas utilizando hash seguro.
-  - O cliente poderá consultar somente seus próprios pedidos.
-  - O administrador poderá consultar os pedidos de todos os clientes.
- 
-- Carrinho de compras
-  - O cliente poderá adicionar produtos ao carrinho.
-  - Poderá alterar a quantidade de cada produto.
-  - Poderá remover produtos.
-  - O sistema deverá calcular automaticamente o subtotal.
-  - Não será permitido adicionar quantidade superior ao estoque disponível.
-  - O carrinho deverá apresentar o valor total da compra.
+[Funcionalidades](#funcionalidades) · [Executar localmente](#executar-localmente) · [Manual ilustrado](docs/manual-do-sistema.md)
 
-- Registro de vendas:
-  - Uma venda deverá estar associada a um cliente.
-  - Uma venda poderá conter vários produtos.
-  - O sistema deverá registrar o preço de cada produto no momento da compra.
-  - O sistema deverá calcular automaticamente o valor total.
-  - O estoque deverá ser atualizado após a confirmação da compra.
-  - Cada venda deverá possuir um identificador único.
-  - O sistema deverá registrar a data e o horário da operação.
- 
+![Página inicial da Casa do Café, com a navegação da loja e o botão Explorar produtos](docs/imagens/01-inicio.png)
 
-**Uma observação importante:** os valores dos produtos devem ser armazenados nos itens do pedido no momento da compra. Assim, se o preço de um café mudar posteriormente, o histórico da venda continuará apresentando o preço original.
+## Funcionalidades
 
-## Status do Pedido
-| Status | Descrição |
-|---|--- |
-| Aguardando pagamento | Compra registrada, aguardando confirmação |
-| Pago | Pagamento confirmado |
-| Em preparação | Pedido sendo preparado |
-| Enviado | Pedido despachado |
-| Entregue | Pedido concluído |
-| Cancelado | Pedido cancelado |
+| Perfil | O que pode fazer |
+| --- | --- |
+| **Visitante** | Explorar o catálogo, buscar e filtrar produtos, montar o carrinho e criar uma conta. |
+| **Cliente** | Finalizar compras, consultar os próprios pedidos e recuperar o acesso com uma senha temporária emitida pelo administrador. |
+| **Administrador** | Gerenciar contas de clientes, cadastrar produtos, ajustar o estoque e retirar itens da loja. A API administrativa também permite consultar pedidos de todos os clientes e atualizar seus status. |
+
+O servidor valida preços e disponibilidade ao confirmar a compra, atualiza o estoque e guarda o preço de cada item no histórico do pedido. A retirada de um produto preserva as vendas registradas e fica bloqueada enquanto houver pedidos em andamento que incluam o item.
+
+> **Pagamento demonstrativo.** Pix, cartão e boleto são simulados no checkout.
+
+## Telas do sistema
+
+| Catálogo | Administração de produtos |
+| --- | --- |
+| [![Catálogo com busca, filtros e cartões de produtos](docs/imagens/02-catalogo.png)](docs/imagens/02-catalogo.png) | [![Painel administrativo com ajustes de estoque e opção de retirar produtos da loja](docs/imagens/11-administracao-produtos.png)](docs/imagens/11-administracao-produtos.png) |
+
+O [manual do sistema](docs/manual-do-sistema.md) reúne 12 capturas, as permissões por perfil e os fluxos de compra e administração.
+
+## Executar localmente
+
+**Pré-requisitos** · PHP 8 com `pdo_mysql` e `mbstring`, MySQL ou MariaDB e Node.js 20.19+ na série 20 ou 22.12+.
+
+### 1. Preparar o banco de dados
+
+Inicie o MySQL ou MariaDB. Na primeira instalação, execute [`database/schema.sql`](database/schema.sql) para criar o banco `coffee_house` e suas tabelas. Em seguida, execute [`database/seed.sql`](database/seed.sql) para carregar as categorias e os produtos iniciais.
+
+Crie `config/database.local.php` a partir de [`config/database.example.php`](config/database.example.php) e preencha as credenciais do seu banco local. O arquivo local está no `.gitignore`.
+
+### 2. Iniciar a API PHP
+
+Inicie o servidor PHP na raiz do repositório.
+
+```sh
+php -S localhost:8000 -t api
+```
+
+### 3. Iniciar a loja
+
+Em outro terminal, instale as dependências e inicie o Vite.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+- [Loja](http://localhost:5173/)
+- [Painel administrativo](http://localhost:5173/pages/admin.html)
+- [Teste de conexão com o banco](http://localhost:5173/api/teste-conexao.php)
+
+### Criar o primeiro administrador
+
+Execute na raiz do repositório com um e-mail ainda não cadastrado. O comando gera uma senha temporária que deve ser trocada no primeiro acesso.
+
+```sh
+php admin/criar-administrador.php admin@exemplo.com
+```
+
+## Estrutura do projeto
+
+| Diretório | Conteúdo |
+| --- | --- |
+| [`frontend/`](frontend/) | Páginas da loja e da administração, estilos, scripts e imagens. |
+| [`api/`](api/) | Rotas PHP de autenticação, catálogo, clientes e pedidos. |
+| [`database/`](database/) | Esquema e dados iniciais do banco. |
+| [`config/`](config/) | Configuração da conexão PDO e modelo para o ambiente local. |
+| [`admin/`](admin/) | Comando para provisionar contas administrativas. |
+| [`docs/`](docs/) | Manual, permissões por perfil e capturas de tela. |
